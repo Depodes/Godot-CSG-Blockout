@@ -3,13 +3,14 @@ extends Node
 ## facing, player metrics) to user://csg_blockout/play_here.json and runs this scene.
 ## The launcher loads the requested scene as the current scene, gives blockout without
 ## collision a collision for this run, adds a default sun and sky when the scene has no
-## lighting, and spawns the test pawn.
+## lighting, and lets the scene handle the spawn before falling back to the test pawn.
 ## Runtime script: must not reference editor classes.
 
 const REQUEST_PATH: String = "user://csg_blockout/play_here.json"
 const REPORT_PATH: String = "user://csg_blockout/play_here_report.json"
 const SCREENSHOT_PATH: String = "user://csg_blockout/play_here.png"
 const PawnScript = preload("res://addons/csg_blockout/scripts/runtime/csg_test_pawn.gd")
+const PLAY_HERE_CALLBACK: StringName = &"_csg_blockout_play_here"
 ## Metadata that marks a frozen blockout node (CsgBlockoutFreeze.META_SOURCE).
 const META_FROZEN_SOURCE: StringName = &"_csg_blockout_source"
 
@@ -41,6 +42,11 @@ func _ready() -> void:
 	var pos: Array = request.get("position", [0.0, 0.0, 0.0])
 	var spawn: Transform3D = Transform3D(Basis(Vector3.UP, float(request.get("yaw", 0.0))), Vector3(float(pos[0]), float(pos[1]), float(pos[2])))
 	var test_mode: bool = bool(request.get("test_mode", false))
+	if not test_mode and scene.has_method(PLAY_HERE_CALLBACK):
+		var handled: Variant = scene.call(PLAY_HERE_CALLBACK, spawn)
+		if handled is bool and handled:
+			queue_free()
+			return
 	var pawn: CSGBlockoutTestPawn = PawnScript.new()
 	pawn.name = "CSGBlockoutTestPawn"
 	pawn.capture_mouse = not test_mode
