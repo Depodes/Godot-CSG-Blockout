@@ -101,6 +101,19 @@ Every tool does one thing and hands control back, and the card at the top of the
 - **Semantic tags**: mark shapes as wall, floor, hazard or interactive. They get color-coded grid materials and metadata your game can read, and you can export an SVG legend for design docs.
 - **Play From Here**: run the scene with a first-person test character (WASD, jump, sprint, crouch) at the viewport center or the cursor. It walks up and down stairs as high as `max_step_height`, the number the stairs warn with. Blockout without collision gets it for the run, so you never fall through. No input map changes, no autoloads.
 
+#### Use your own player for Play From Here
+
+Add this method to the root script of the scene you want to play. This example assumes the scene already has a player with a `reset_to(position, yaw)` method.
+
+```gdscript
+func _csg_blockout_play_here(spawn: Transform3D) -> bool:
+    $Player.reset_to(spawn.origin, spawn.basis.get_euler().y)
+    $Player/Camera.make_current()
+    return true
+```
+
+The launcher calls the method after the scene is ready and temporary blockout collision is available. The transform is in world space, with its origin at the requested spawn and its yaw facing the editor camera. Return `true` after positioning or spawning the player and activating its camera. A missing callback or a `false` return uses the built-in test character. Your project owns the player and can adjust the spawn to its collider, checkpoints or game rules.
+
 ### Organize
 - **Blockout outliner** (dock tab): only CSG trees and frozen blockout, with operation icons, show/hide, solo, lock, filter, group/ungroup, and semantic names like `Wall_Corridor_01`.
 

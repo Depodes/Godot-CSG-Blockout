@@ -101,6 +101,19 @@ git clone https://github.com/qwqzhanqwq/Godot-CSG-Blockout.git addons/csg_blocko
 - **语义标签**：把形状标记为墙、地面、危险区或可交互，会配上对应颜色的网格材质和游戏可读取的元数据，还能导出 SVG 图例放进设计文档。
 - **从这里试玩**：以视口中心或光标处为起点运行场景，带一个第一人称测试小人（WASD、跳跃、冲刺、蹲伏）。它能走上走下不高于 `max_step_height` 的台阶，楼梯的提示用的也是这个数。没开碰撞的白盒试玩时会临时补上，不会掉下去。不改输入映射，不加自动加载。
 
+#### 用项目自己的玩家从这里试玩
+
+在要试玩的场景的根节点脚本中添加下面的方法。示例假设场景已有玩家，且玩家提供 `reset_to(position, yaw)`。
+
+```gdscript
+func _csg_blockout_play_here(spawn: Transform3D) -> bool:
+    $Player.reset_to(spawn.origin, spawn.basis.get_euler().y)
+    $Player/Camera.make_current()
+    return true
+```
+
+场景完成初始化、白盒临时碰撞可用后，启动器会调用此方法。`spawn` 使用世界坐标，原点是试玩起点，偏航角朝向编辑器相机。放置或生成玩家并启用其相机后返回 `true`。没有此方法或返回 `false` 时，插件使用内置测试角色。项目可以按自己的碰撞体、检查点或游戏规则调整出生点。
+
 ### 组织
 - **白盒大纲面板**（停靠面板）：只列出 CSG 树和冻结的白盒，带运算图标、显示/隐藏、隔离（solo）、锁定、筛选、编组/解组，以及 `Wall_Corridor_01` 这样的语义命名。
 
